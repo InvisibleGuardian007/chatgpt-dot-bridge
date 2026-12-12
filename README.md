@@ -25,7 +25,9 @@ magpie plugin login codex-aeon
 ## 功能
 
 - 支持 OpenAI（Responses / Chat）和 Anthropic 接口、工具调用、Fast / Ultra Fast 速度档位
+- 思考深度覆盖 Low 到 Max、Ultra 和新增的 Persistent 专属挡位（2026-12-12 起）
 - 自带测试台：看 5h / 7d 剩余额度、测模型连通性和输出速度
+- 思考深度可选 Ultra 与新增的 Persistent 专属挡位；不支持的模型自动回落到 Max
 
 ## 安全
 

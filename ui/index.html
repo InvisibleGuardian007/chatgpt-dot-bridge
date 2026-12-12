@@ -1296,9 +1296,11 @@
                 <button type="button" data-effort="high">High</button>
                 <button type="button" data-effort="xhigh">XHigh</button>
                 <button type="button" data-effort="max" class="active">Max</button>
+                <button type="button" data-effort="ultra">Ultra</button>
+                <button type="button" data-effort="persistent">Persistent</button>
               </div>
             </div>
-            <div id="effortHint" class="pref-note">默认最高思考深度，适合复杂推理任务。</div>
+            <div id="effortHint" class="pref-note">默认高思考深度，适合复杂推理任务。</div>
           </div>
 
           <div class="pref-item">
@@ -1714,8 +1716,12 @@
       btn.setAttribute("aria-pressed", String(on))
     }
     const hint = $("effortHint")
-    if (eff === "max") {
-      hint.textContent = "默认最高思考深度，适合复杂推理任务。"
+    if (eff === "persistent") {
+      hint.textContent = "新增专属挡位，位于 Ultra 之上，按持久自动驾驶方式连续深入思考。"
+    } else if (eff === "ultra") {
+      hint.textContent = "Ultra 深度思考，支持自动任务分派，适合很复杂的长任务。"
+    } else if (eff === "max") {
+      hint.textContent = "高思考深度，适合复杂推理任务。"
     } else if (eff === "xhigh") {
       hint.textContent = "深度思考，兼顾质量与等待时间。"
     } else if (eff === "high") {
