@@ -11,6 +11,7 @@ import {
   NPM_RESPONSES,
   PROVIDER_ID,
   PROVIDER_NAME,
+  VALID_EFFORTS,
   isImageGenerationModel,
   normalizeEffort,
   normalizeServiceTier,
@@ -180,7 +181,7 @@ function toConfigModel(m, { maxContextWindow = true } = {}) {
       also: [NPM_RESPONSES, NPM_ANTHROPIC],
     }
   }
-  const variants = Object.fromEntries((m.efforts || ["low", "medium", "high", "xhigh", "max"]).map((e) => [e, {}]))
+  const variants = Object.fromEntries((m.efforts || VALID_EFFORTS).map((e) => [e, {}]))
   const serviceTiers = toMagpieServiceTiers(m.serviceTiers)
   const fast = serviceTiers.includes("priority")
   return {
@@ -243,7 +244,7 @@ function toRuntimeModel(m, { maxContextWindow = true } = {}) {
       also: [NPM_RESPONSES, NPM_ANTHROPIC],
     }
   }
-  const variants = Object.fromEntries((m.efforts || ["low", "medium", "high", "xhigh", "max"]).map((e) => [e, {}]))
+  const variants = Object.fromEntries((m.efforts || VALID_EFFORTS).map((e) => [e, {}]))
   const serviceTiers = toMagpieServiceTiers(m.serviceTiers)
   const fast = serviceTiers.includes("priority")
   return {
@@ -450,6 +451,20 @@ export async function CodexAeonPlugin({ client, magpie } = {}, pluginOptions = {
           description: "Uses effort='max' (verified deepest single-turn reasoning on Codex Cloud) when the caller does not specify reasoning.effort.",
           descriptions: {
             zh: "调用方未显式传入思考等级时，默认按 effort='max'（DotCloud 实测单回合最高思考深度）发起请求。",
+          },
+        },
+        {
+          key: "persistent_effort",
+          placement: "top",
+          default: false,
+          label: "Default Persistent reasoning effort (reasoning.effort='persistent')",
+          labels: {
+            zh: "默认使用 Persistent 专属挡位 (reasoning.effort='persistent')",
+            en: "Default Persistent reasoning effort (reasoning.effort='persistent')",
+          },
+          description: "Uses the specialist effort='persistent' tier (new on 2026-12-12, above ultra) when the caller does not specify reasoning.effort.",
+          descriptions: {
+            zh: "调用方未显式传入思考等级时，默认按 effort='persistent'（2026-12-12 新增的专属挡位，高于 ultra）发起请求。",
           },
         },
         {
@@ -747,7 +762,11 @@ export async function CodexAeonPlugin({ client, magpie } = {}, pluginOptions = {
             const storeDefaultEffort = localServiceRef?.store?.get?.()?.defaultEffort
               ? normalizeEffort(localServiceRef.store.get().defaultEffort, "medium")
               : "medium"
-            const defaultEffort = getBoolOption(magpie, "max_effort", false) ? "max" : storeDefaultEffort
+            const defaultEffort = getBoolOption(magpie, "persistent_effort", false)
+              ? "persistent"
+              : getBoolOption(magpie, "max_effort", false)
+                ? "max"
+                : storeDefaultEffort
             const defaults = {
               defaultEffort,
               headerEffort: readHeaderValue(init, input, "x-codex-reasoning-effort"),
